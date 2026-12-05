@@ -1,0 +1,44 @@
+{
+  "name": "Al-Irchâd ilâ sahîh al-iʿtiqâd — traduction française",
+  "short_name": "Al-Irchâd",
+  "description": "Traduction française d'« Al-Irchâd ilâ sahîh al-iʿtiqâd » du Cheikh Sâlih Al-Fawzân : le guide vers la croyance authentique, lisible hors connexion.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "./?app=al-irchad",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1d5a48",
+  "background_color": "#f6f7f3",
+  "categories": [
+    "books",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
