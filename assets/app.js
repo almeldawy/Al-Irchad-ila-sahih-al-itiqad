@@ -311,3 +311,57 @@
   });
 })();
 /* pwa:end */
+/* notes:start — footnotes open in a small window (pop-up) when tapped */
+(function () {
+  'use strict';
+  var pop = null, last = null;
+  function close() {
+    if (!pop) return;
+    pop.remove(); pop = null;
+    document.removeEventListener('keydown', onKey);
+    if (last) { try { last.focus({ preventScroll: true }); } catch (e) {} last = null; }
+  }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  function place(card, link) {
+    if (window.innerWidth < 700) return;           // phone: bottom sheet (CSS)
+    var r = link.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    var left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+    var top = r.bottom + 10;
+    if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 10);
+    card.style.left = left + 'px'; card.style.top = top + 'px';
+  }
+  function open(link) {
+    var id = (link.getAttribute('href') || '').slice(1);
+    var li = id && document.getElementById(id);
+    if (!li) return false;
+    close();
+    last = link;
+    var body = li.cloneNode(true);
+    Array.prototype.forEach.call(body.querySelectorAll('.back'), function (b) { b.remove(); });
+    Array.prototype.forEach.call(body.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    pop = document.createElement('div');
+    pop.className = 'note-pop';
+    pop.innerHTML = '<div class="note-pop-scrim" data-close></div>' +
+      '<div class="note-pop-card" role="dialog" aria-modal="true" aria-labelledby="note-pop-title">' +
+      '<div class="note-pop-head"><strong id="note-pop-title">Note ' + link.textContent.trim() + '</strong>' +
+      '<button type="button" class="note-pop-x" data-close aria-label="Fermer la note">✕</button></div>' +
+      '<div class="note-pop-body"></div>' +
+      '<a class="note-pop-all" href="#' + id + '">Voir dans les notes du chapitre ↓</a></div>';
+    pop.querySelector('.note-pop-body').innerHTML = body.innerHTML.trim();
+    document.body.appendChild(pop);
+    var card = pop.querySelector('.note-pop-card');
+    place(card, link);
+    Array.prototype.forEach.call(pop.querySelectorAll('[data-close]'), function (el) { el.addEventListener('click', close); });
+    pop.querySelector('.note-pop-all').addEventListener('click', function () { last = null; close(); });
+    document.addEventListener('keydown', onKey);
+    pop.querySelector('.note-pop-x').focus({ preventScroll: true });
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('sup.fn a[href^="#"]');
+    if (!a) return;
+    if (open(a)) e.preventDefault();
+  });
+  window.addEventListener('resize', close);
+})();
+/* notes:end */

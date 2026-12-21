@@ -275,3 +275,19 @@ p.is-marked { box-shadow: -10px 0 0 -7px var(--accent); }
 .pwa-help-ok { width: 100%; min-height: 44px; font-size: .95rem; }
 html.is-app .install-btn, html.is-app .toc-install { display: none !important; }
 /* pwa:end */
+
+/* notes:start — footnote pop-up */
+sup.fn a { cursor: pointer; }
+.note-pop { position: fixed; inset: 0; z-index: 70; }
+.note-pop-scrim { position: absolute; inset: 0; background: rgba(10, 20, 16, .28); }
+.note-pop-card { position: absolute; width: min(28rem, calc(100vw - 24px)); max-height: min(60vh, 26rem); overflow: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-top: 3px solid var(--gold); border-radius: .8rem; box-shadow: var(--shadow); padding: .8rem 1rem 1rem; font-family: var(--f-body); font-size: calc(1rem * var(--fs)); line-height: 1.6; overscroll-behavior: contain; }
+.note-pop-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; font-family: var(--f-ui); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.note-pop-x { display: grid; place-items: center; width: 44px; height: 44px; margin: -.6rem -.6rem -.6rem 0; border: 0; border-radius: .6rem; background: transparent; color: var(--ink); font-size: 1.05rem; cursor: pointer; }
+.note-pop-x:hover { background: var(--paper-2); }
+.note-pop-body { margin: 0 0 .7rem; }
+.note-pop-all { font-family: var(--f-ui); font-size: .82rem; color: var(--accent); }
+@media (max-width: 699px) {
+  .note-pop-card { left: 0; right: 0; bottom: 0; width: auto; max-height: 70vh; border-radius: 1rem 1rem 0 0; border-left: 0; border-right: 0; border-bottom: 0;
+    padding: .9rem max(16px, env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+}
+/* notes:end */

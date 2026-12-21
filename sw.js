@@ -1,6 +1,6 @@
 /* Service worker — Al-Irchâd (généré par tools/pwa.py : ne pas modifier à la main) */
 'use strict';
-const VERSION = 'fd32a734edd5';
+const VERSION = 'e989cf7d27f7';
 const CACHE = 'irchad-' + VERSION;
 const ASSETS = [
   "./",
