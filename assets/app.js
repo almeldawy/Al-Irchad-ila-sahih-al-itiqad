@@ -222,8 +222,10 @@
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var hasBIP = 'onbeforeinstallprompt' in window;
+  // Inside the Android application (APK) everything is already on the phone: no install button, no download line
+  var inApp = !!(window.Capacitor && (typeof window.Capacitor.isNativePlatform !== 'function' || window.Capacitor.isNativePlatform())) || /; wv\)/.test(ua);
   var deferred = null, installed = false;
-  if (standalone()) document.documentElement.classList.add('is-app');
+  if (standalone() || inApp) document.documentElement.classList.add('is-app');
 
   /* 1. Service worker (http/https only) + offline status line on the home page */
   var line = document.getElementById('offline-status');
@@ -233,7 +235,10 @@
     if (done >= total) { line.textContent = '✓ Site entier disponible hors connexion'; line.classList.add('ok'); }
     else { line.textContent = 'Téléchargement pour la lecture hors connexion… ' + Math.floor(done / total * 100) + ' %'; line.classList.remove('ok'); }
   }
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  if (inApp && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+  }
+  if (!inApp && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.addEventListener('message', function (e) {
       if (e.data && e.data.type === 'offline-progress') show(e.data.done, e.data.total);
     });
@@ -256,12 +261,12 @@
     installed = true; deferred = null; setVisible(false);
     $$('[data-install-done]').forEach(function (d) { d.hidden = false; });
   }
-  if (standalone()) setVisible(false);
+  if (standalone() || inApp) setVisible(false);
   else if (isIOS || !hasBIP) setVisible(true);   // Safari iOS / Firefox…: help window on click
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferred = e;           // no automatic prompt: only on click
-    if (!standalone() && !installed) setVisible(true);
+    if (!standalone() && !inApp && !installed) setVisible(true);
   });
   window.addEventListener('appinstalled', markInstalled);
   if (window.matchMedia) {

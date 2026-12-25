@@ -291,3 +291,16 @@ sup.fn a { cursor: pointer; }
     padding: .9rem max(16px, env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 }
 /* notes:end */
+
+/* audit:start — corrections de l'audit (25/12) */
+/* titres dont le niveau a été corrigé : même apparence qu'avant */
+.text h2.look-h3 { font-size: 1.45rem; font-weight: 600; margin: 2.2rem 0 .9rem; color: var(--accent); }
+.text h3.look-h4, .text h2.look-h4 { font-family: var(--f-display); font-size: 1.2rem; font-weight: 600; line-height: 1.25; margin: 1.8rem 0 .7rem; color: var(--ink); }
+/* listes avec marque-page : le bouton est hors de la liste */
+.text div.list { padding-left: 0; }
+.text div.list > ul { margin: 0; padding-left: 1.3rem; }
+.text div.list li { margin-bottom: .35rem; }
+/* numéros de note : reconnaissables sans la couleur */
+sup.fn a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.notes a.back { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+/* audit:end */

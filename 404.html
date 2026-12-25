@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page introuvable — Al-Irchâd</title>
+<meta name="description" content="Cette page n'existe pas : retour à la couverture du livre Al-Irchâd.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Toute adresse inconnue renvoie vers la couverture du livre (même dans un sous-dossier GitHub Pages)
+  (function () {
+    var parts = location.pathname.split('/').filter(Boolean);
+    var root = location.hostname.endsWith('github.io') && parts.length ? '/' + parts[0] + '/' : '/';
+    location.replace(root + 'index.html');
+  })();
+</script>
+<style>
+  :root { --paper: #f6f7f3; --ink: #1c2521; --accent: #1d5a48; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #111614; --ink: #e2e8e4; --accent: #79c3a8; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 Georgia, serif; text-align: center; padding: 16px; box-sizing: border-box; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+  <main>
+    <p>Cette page n'existe pas.</p>
+    <p><a href="./index.html">Retour à la couverture du livre</a></p>
+  </main>
+</body>
+</html>

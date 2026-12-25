@@ -52,23 +52,36 @@ jobs:
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
 
-      - name: Compiler l'APK
+      - name: Compiler l'APK (version de production)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           npx cap sync android
           cd android
           chmod +x gradlew
           for i in 1 2 3; do
-            ./gradlew assembleDebug --no-daemon && break
+            ./gradlew assembleRelease --no-daemon && break
             if [ $i = 3 ]; then exit 1; fi
             echo "Échec (tentative $i), nouvel essai dans 60 s…"; sleep 60
           done
-          # Signature explicite avec la clé fixe du dépôt (apk/debug.keystore) :
-          # les mises à jour s'installent ainsi par-dessus l'ancienne version.
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/zipalign" -f -p 4 app/build/outputs/apk/debug/app-debug.apk ../aligne.apk
-          "$BT/apksigner" sign --ks ../debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out ../Al-Irchad.apk ../aligne.apk
+          "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk ../aligne.apk
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            # Clé privée de l'auteur (secrets du dépôt, jamais publiée)
+            echo "$KS_B64" | base64 -d > ../release.jks
+            "$BT/apksigner" sign --ks ../release.jks --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias "${KS_ALIAS:-alirchad}" --out ../Al-Irchad.apk ../aligne.apk
+            rm -f ../release.jks
+            ATTENDU=4588bc67c40b16397cdb06285bb178a1519f8868929ab16986c98e00e48d23e7
+          else
+            # Secrets absents : ancienne clé du dépôt, pour que les mises à jour continuent de s'installer
+            echo "::warning::Secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD absents : signature avec l'ancienne clé publique (apk/debug.keystore)."
+            "$BT/apksigner" sign --ks ../debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out ../Al-Irchad.apk ../aligne.apk
+            ATTENDU=e2450f46d5fee3e7580e994cbe1934b743f210d1ec7c5bf8a7d0defe0cc4cafc
+          fi
           rm -f ../aligne.apk ../Al-Irchad.apk.idsig
-          "$BT/apksigner" verify --print-certs ../Al-Irchad.apk | grep -i 'SHA-256' | tee /dev/stderr | grep -q e2450f46d5fee3e7580e994cbe1934b743f210d1ec7c5bf8a7d0defe0cc4cafc
+          "$BT/apksigner" verify --print-certs ../Al-Irchad.apk | grep -i 'SHA-256' | tee /dev/stderr | grep -q "$ATTENDU"
 
       - name: Vérifier le contenu de l'APK
         run: |
@@ -76,6 +89,8 @@ jobs:
           N=$(unzip -l Al-Irchad.apk | grep -c 'assets/public/.*\.html')
           echo "Pages dans l'APK : $N"
           test "$N" -ge 27
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if "$BT/aapt" dump badging Al-Irchad.apk | grep -q "application-debuggable"; then echo "APK de débogage : refusé"; exit 1; fi
 
       - name: Publier l'APK (lien de téléchargement permanent)
         env:
